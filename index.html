@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>520 · 属于你的情书</title>
+    <style>
+        :root {
+            --bg-start: #fdf2f4;
+            --bg-mid: #fce4e8;
+            --bg-end: #f9d5db;
+            --card-bg: #fffdfb;
+            --text-primary: #4a2c2c;
+            --text-secondary: #7d5a5a;
+            --text-light: #a07878;
+            --accent: #d4857b;
+            --accent-soft: #e8b4ad;
+            --accent-deep: #b85c5c;
+            --gold: #c89b6b;
+            --rose: #e8a0a8;
+            --rose-light: #fbe0e3;
+            --white: #fffdfb;
+            --shadow-sm: 0 2px 12px rgba(180, 120, 120, 0.08);
+            --shadow-md: 0 8px 32px rgba(160, 100, 100, 0.12);
+            --shadow-lg: 0 16px 48px rgba(140, 80, 80, 0.16);
+            --radius-sm: 12px;
+            --radius-md: 20px;
+            --radius-lg: 28px;
+            --font-serif: 'Georgia', 'Noto Serif SC', 'STSong', 'Songti SC', serif;
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            --transition-smooth: 0.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+            --transition-bounce: 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: linear-gradient(175deg, var(--bg-start) 0%, var(--bg-mid) 30%, var(--bg-end) 60%, #f8d8dc 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+            position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* ========== 花瓣 ========== */
+        #petals-container {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .petal {
+            position: absolute; top: -60px; opacity: 0;
+            pointer-events: none;
+            animation: petalFall linear forwards;
+        }
+        @keyframes petalFall {
+            0%   { transform: translateY(-60px) translateX(0) rotate(0deg) scale(0.5); opacity: 0; }
+            4%   { opacity: 0.85; }
+            25%  { transform: translateY(25vh) translateX(var(--sway, 40px)) rotate(180deg) scale(0.9); opacity: 0.8; }
+            50%  { transform: translateY(50vh) translateX(calc(var(--sway, 40px) * -0.6)) rotate(360deg) scale(0.75); opacity: 0.7; }
+            75%  { transform: translateY(75vh) translateX(calc(var(--sway, 40px) * 0.4)) rotate(540deg) scale(0.5); opacity: 0.4; }
+            100% { transform: translateY(105vh) translateX(calc(var(--sway, 40px) * -0.3)) rotate(720deg) scale(0.15); opacity: 0; }
+        }
+
+        /* ========== 鼠标爱心尾迹 ========== */
+        .cursor-heart {
+            position: fixed; pointer-events: none; z-index: 9999;
+            font-size: 14px;
+            animation: cursorHeartFade 0.8s ease-out forwards;
+        }
+        @keyframes cursorHeartFade {
+            0%   { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); }
+            100% { opacity: 0; transform: scale(0.3) translateY(-40px) rotate(30deg); }
+        }
+
+        /* ========== 信封覆盖层 ========== */
+        #envelope-overlay {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: radial-gradient(circle at 30% 40%, #ffeef2 5%, #fce0e8 50%, #f7d3db 100%);
+            z-index: 1000;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+            -webkit-tap-highlight-color: transparent;
+            overflow: hidden;
+        }
+        #envelope-overlay.closed { opacity: 1; visibility: visible; }
+        #envelope-overlay.open { opacity: 0; visibility: hidden; pointer-events: none; }
+
+        .bg-sparkle {
+            position: absolute; pointer-events: none;
+            font-size: 1.8rem;
+            animation: floatSparkle 4s ease-in-out infinite;
+            opacity: 0.7;
+        }
+        @keyframes floatSparkle {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-25px) rotate(15deg); }
+        }
+
+        .envelope-container {
+            position: relative;
+            display: flex; flex-direction: column; align-items: center;
+            z-index: 1;
+        }
+        .envelope-body {
+            position: relative;
+            width: min(280px, 70vw);
+            height: min(200px, 50vw);
+            background: linear-gradient(145deg, #fff0f3, #ffe4ea);
+            border-radius: 15px 15px 10px 10px;
+            box-shadow: 0 15px 35px rgba(180, 100, 120, 0.35), inset 0 -3px 6px rgba(0,0,0,0.05);
+            border: 2px solid #f5bdc7;
+            display: flex; align-items: center; justify-content: center;
+            overflow: visible;
+        }
+        .envelope-flap {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 50%;
+            background: linear-gradient(135deg, #ffe7ee, #ffd4de);
+            clip-path: polygon(0 0, 100% 0, 50% 85%);
+            border-radius: 15px 15px 0 0;
+            transform-origin: top center;
+            animation: flapWiggle 3s ease-in-out infinite;
+            box-shadow: 0 4px 10px rgba(200,100,120,0.2);
+        }
+        @keyframes flapWiggle { 0%, 100% { transform: rotateX(0); } 50% { transform: rotateX(5deg); } }
+
+        .seal {
+            position: absolute; top: 55%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.8rem;
+            animation: sealPulse 1.8s ease-in-out infinite;
+            filter: drop-shadow(0 4px 10px rgba(200,100,100,0.5));
+            z-index: 3;
+        }
+        @keyframes sealPulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.15); } }
+
+        .stamp {
+            position: absolute; top: 15px; right: 18px;
+            font-size: 2.2rem;
+            animation: stampFloat 4s ease-in-out infinite;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.1));
+            z-index: 2;
+        }
+        @keyframes stampFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+        .envelope-shadow {
+            position: absolute; bottom: -12px; left: 10%; width: 80%; height: 15px;
+            background: radial-gradient(ellipse, rgba(160,100,120,0.4) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .envelope-hint {
+            margin-top: 30px;
+            font-family: var(--font-serif);
+            font-size: 1.2rem; color: var(--accent-deep);
+            letter-spacing: 2px;
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(6px);
+            padding: 10px 32px; border-radius: 50px;
+            box-shadow: var(--shadow-sm);
+            animation: hintGlow 2.2s ease-in-out infinite;
+        }
+        @keyframes hintGlow {
+            0%, 100% { box-shadow: 0 0 8px rgba(200,120,130,0.3); }
+            50% { box-shadow: 0 0 20px rgba(220,140,150,0.6); }
+        }
+
+        .envelope-opening .envelope-body { animation: popOpen 0.7s ease forwards; }
+        @keyframes popOpen {
+            0% { transform: scale(1); opacity: 1; }
+            40% { transform: scale(1.15); opacity: 0.8; }
+            100% { transform: scale(0.2); opacity: 0; }
+        }
+        .envelope-opening .envelope-flap { animation: flapOpen 0.6s ease forwards; }
+        @keyframes flapOpen { 0% { transform: rotateX(0); opacity: 1; } 100% { transform: rotateX(-180deg); opacity: 0; } }
+        .envelope-opening .envelope-hint { animation: fadeOutHint 0.5s ease forwards; }
+        @keyframes fadeOutHint { to { opacity: 0; transform: translateY(20px); } }
+
+        /* ========== 主内容 ========== */
+        .main-container {
+            position: relative; z-index: 1;
+            max-width: 720px; margin: 0 auto;
+            padding: 24px 20px 60px;
+            display: flex; flex-direction: column;
+            align-items: center; gap: 28px;
+        }
+
+        /* 倒计时 */
+        .countdown-section {
+            text-align: center;
+            padding: 20px 0 10px;
+            animation: fadeInUp 1s var(--transition-smooth) both;
+        }
+        .countdown-label {
+            font-family: var(--font-serif);
+            font-size: 1rem; color: var(--text-secondary);
+            letter-spacing: 2px; margin-bottom: 12px;
+        }
+        .countdown-display {
+            display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+        }
+        .countdown-item {
+            background: var(--white);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px; min-width: 70px;
+            box-shadow: var(--shadow-md);
+            border: 1.5px solid var(--rose-light);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        .countdown-item:hover { transform: translateY(-3px) scale(1.05); }
+        .countdown-number {
+            font-family: var(--font-serif);
+            font-size: 2rem; font-weight: 700;
+            color: var(--accent-deep);
+            line-height: 1;
+        }
+        .countdown-unit {
+            font-size: 0.75rem; color: var(--text-light);
+            margin-top: 4px;
+        }
+        .countdown-today {
+            font-family: var(--font-serif);
+            font-size: 1.5rem; color: var(--accent-deep);
+            animation: heartbeat 1.2s ease-in-out infinite;
+        }
+
+        /* Hero */
+        .hero-section {
+            text-align: center; padding: 50px 20px 30px;
+            animation: fadeInUp 1s var(--transition-smooth) both;
+        }
+        .hero-date-badge {
+            display: inline-block;
+            background: var(--white);
+            color: var(--accent-deep);
+            font-size: 0.9rem; font-weight: 600;
+            letter-spacing: 3px; padding: 8px 20px;
+            border-radius: 50px; margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
+            border: 1.5px solid var(--rose-light);
+        }
+        .hero-title {
+            font-family: var(--font-serif);
+            font-size: clamp(3rem, 8vw, 5.5rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, #c96b6b, #d4857b, #b85c5c);
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.15; margin-bottom: 8px; letter-spacing: 2px;
+        }
+        .hero-subtitle {
+            font-family: var(--font-serif);
+            font-size: clamp(1.1rem, 3vw, 1.5rem);
+            color: var(--text-secondary);
+            letter-spacing: 1px; font-weight: 400;
+        }
+        .hero-heart {
+            display: inline-block; font-size: 2.5rem;
+            animation: heartbeat 1.2s ease-in-out infinite;
+            margin-top: 10px;
+            filter: drop-shadow(0 4px 8px rgba(200,100,100,0.25));
+        }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.25); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.2); }
+            60% { transform: scale(1); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 卡片通用 */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: clamp(24px, 5vw, 40px) clamp(20px, 4vw, 36px);
+            box-shadow: var(--shadow-md);
+            width: 100%;
+            position: relative; overflow: hidden;
+            border: 1px solid rgba(220,180,170,0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+        .card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent-soft), var(--rose), var(--accent-soft), transparent);
+        }
+        .card.animate-in {
+            opacity: 0; transform: translateY(40px);
+            transition: 0.8s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+        .card.animate-in.visible { opacity: 1; transform: translateY(0); }
+
+        /* 情书 */
+        .love-letter-card .letter-header {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 20px;
+            font-family: var(--font-serif);
+            font-size: 1.3rem; color: var(--accent-deep);
+            letter-spacing: 1px;
+        }
+        .love-letter-card .letter-header .icon-envelope {
+            font-size: 1.6rem;
+            animation: gentleBounce 2s ease-in-out infinite;
+        }
+        @keyframes gentleBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+        .love-letter-card .letter-body {
+            font-size: clamp(1rem, 2.5vw, 1.1rem);
+            line-height: 2;
+        }
+        .love-letter-card .letter-body .highlight {
+            background: linear-gradient(180deg, transparent 55%, #fde4e7 55%);
+            padding: 0 4px; font-weight: 500;
+        }
+        .love-letter-card .letter-body .red-bean {
+            color: #c96b6b; font-weight: 600; cursor: default;
+            transition: transform 0.3s; display: inline-block;
+        }
+        .love-letter-card .letter-body .red-bean:hover { transform: scale(1.15); }
+        .love-letter-card .letter-signature {
+            text-align: right; margin-top: 24px;
+            font-family: var(--font-serif);
+            font-size: 1.1rem; color: var(--accent-deep);
+        }
+
+        /* 打字机效果 */
+        .typewriter-line {
+            overflow: hidden; white-space: nowrap;
+            border-right: 2px solid var(--accent-deep);
+            animation: none;
+            width: 0;
+        }
+        .typewriter-line.typing {
+            animation: typewrite 2s steps(30, end) forwards, blinkCaret 0.6s step-end 4;
+        }
+        .typewriter-line.done {
+            width: 100%; border-right: none; white-space: normal;
+        }
+        @keyframes typewrite { from { width: 0; } to { width: 100%; } }
+        @keyframes blinkCaret { 50% { border-color: transparent; } }
+
+        /* 惊喜 */
+        .surprise-section { text-align: center; }
+        .surprise-label {
+            font-family: var(--font-serif);
+            font-size: 1rem; color: var(--text-light);
+            letter-spacing: 2px; margin-bottom: 12px;
+        }
+        .gift-box-wrapper {
+            display: inline-block; cursor: pointer;
+            transition: var(--transition-bounce);
+        }
+        .gift-box-wrapper:active { transform: scale(0.95); }
+        .gift-box {
+            font-size: clamp(4rem, 10vw, 7rem);
+            display: block;
+            animation: giftFloat 3s ease-in-out infinite;
+            filter: drop-shadow(0 8px 24px rgba(180,120,100,0.3));
+        }
+        @keyframes giftFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+        .gift-hint {
+            font-size: 0.85rem; color: var(--text-light);
+            margin-top: 8px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+        .surprise-content {
+            max-height: 0; overflow: hidden; opacity: 0; margin-top: 0;
+            transition: max-height 0.7s ease, opacity 0.5s ease, margin 0.5s ease;
+        }
+        .surprise-content.revealed { max-height: 800px; opacity: 1; margin-top: 24px; }
+        .surprise-inner {
+            background: var(--card-bg);
+            border-radius: var(--radius-md); padding: 20px;
+            box-shadow: var(--shadow-md);
+            border: 2px dashed var(--rose-light);
+        }
+        .surprise-title {
+            font-family: var(--font-serif);
+            font-size: 1.3rem; color: var(--accent-deep);
+            margin-bottom: 16px;
+        }
+        .skincare-cards {
+            display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+        }
+        .skincare-item {
+            flex: 1 1 130px;
+            background: linear-gradient(180deg, #fffdfb 0%, #fef5f6 100%);
+            border-radius: var(--radius-sm);
+            padding: 16px 10px; text-align: center;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(220,180,170,0.25);
+            animation: popIn 0.5s var(--transition-bounce) both;
+        }
+        .skincare-item:nth-child(1) { animation-delay: 0.1s; }
+        .skincare-item:nth-child(2) { animation-delay: 0.25s; }
+        .skincare-item:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.6) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .skincare-icon { font-size: 2.4rem; display: block; margin-bottom: 6px; }
+        .skincare-name { font-weight: 600; font-size: 0.9rem; }
+        .skincare-desc { font-size: 0.75rem; color: var(--text-light); }
+
+        /* ========== 刮刮卡 ========== */
+        .scratch-card-section { text-align: center; }
+        .scratch-card-title {
+            font-family: var(--font-serif);
+            font-size: 1.2rem; color: var(--accent-deep);
+            margin-bottom: 16px;
+        }
+        .scratch-area {
+            position: relative;
+            width: 280px; height: 120px;
+            margin: 0 auto;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            cursor: crosshair;
+            box-shadow: var(--shadow-md);
+            touch-action: none;
+        }
+        .scratch-result {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #fff0f3, #ffe4ea);
+            display: flex; align-items: center; justify-content: center;
+            font-family: var(--font-serif);
+            font-size: 1.1rem; color: var(--accent-deep);
+            padding: 16px; text-align: center;
+            line-height: 1.6;
+        }
+        .scratch-canvas {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            border-radius: var(--radius-sm);
+        }
+        .scratch-hint {
+            font-size: 0.8rem; color: var(--text-light); margin-top: 10px;
+        }
+
+        /* ========== 爱的骰子 ========== */
+        .dice-section { text-align: center; }
+        .dice-title {
+            font-family: var(--font-serif);
+            font-size: 1.2rem; color: var(--accent-deep);
+            margin-bottom: 8px;
+        }
+        .dice-subtitle {
+            font-size: 0.85rem; color: var(--text-light); margin-bottom: 20px;
+        }
+        .dice-container {
+            display: flex; align-items: center; justify-content: center;
+            gap: 20px; flex-wrap: wrap;
+        }
+        .dice-btn {
+            width: 90px; height: 90px;
+            background: linear-gradient(145deg, #fff5f6, #ffe8ec);
+            border: 2px solid var(--rose-light);
+            border-radius: 20px;
+            font-size: 3rem;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: var(--transition-bounce);
+            box-shadow: var(--shadow-md);
+        }
+        .dice-btn:hover { transform: scale(1.08); }
+        .dice-btn:active { transform: scale(0.92); }
+        .dice-btn.rolling {
+            animation: diceShake 0.12s ease-in-out 6;
+        }
+        @keyframes diceShake {
+            0% { transform: rotate(0deg) scale(1.05); }
+            25% { transform: rotate(15deg) scale(1.08); }
+            50% { transform: rotate(-10deg) scale(1.05); }
+            75% { transform: rotate(12deg) scale(1.08); }
+            100% { transform: rotate(0deg) scale(1.05); }
+        }
+        .dice-result {
+            min-height: 80px;
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column;
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(8px);
+            border-radius: var(--radius-sm);
+            padding: 16px; opacity: 0;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            transform: translateY(10px);
+        }
+        .dice-result.show { opacity: 1; transform: translateY(0); }
+        .dice-result-emoji { font-size: 2.5rem; margin-bottom: 6px; }
+        .dice-result-text {
+            font-family: var(--font-serif);
+            font-size: 1.1rem; color: var(--accent-deep);
+        }
+        .dice-result-desc { font-size: 0.8rem; color: var(--text-light); margin-top: 4px; }
+
+        /* ========== 承诺卡 ========== */
+        .promise-section { text-align: center; }
+        .promise-title {
+            font-family: var(--font-serif);
+            font-size: 1.3rem; color: var(--accent-deep);
+            margin-bottom: 6px;
+        }
+        .promise-subtitle {
+            font-size: 0.85rem; color: var(--text-light); margin-bottom: 20px;
+        }
+        .promise-input-area {
+            position: relative; margin-bottom: 16px;
+        }
+        .promise-textarea {
+            width: 100%;
+            min-height: 100px; max-height: 200px;
+            background: linear-gradient(180deg, #fffdfb 0%, #fef8f9 100%);
+            border: 2px solid var(--rose-light);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            font-family: var(--font-serif);
+            font-size: 1rem; color: var(--text-primary);
+            line-height: 1.8; resize: vertical;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .promise-textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(212,133,123,0.15);
+        }
+        .promise-textarea::placeholder { color: #d4b0b0; font-style: italic; }
+        .promise-seal-btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: linear-gradient(135deg, #d4857b, #c06b6b);
+            color: #fff;
+            font-size: 1rem; font-weight: 600;
+            letter-spacing: 1px; padding: 12px 28px;
+            border-radius: 50px; cursor: pointer; border: none;
+            box-shadow: 0 6px 24px rgba(190,100,90,0.35);
+            transition: var(--transition-bounce);
+            font-family: var(--font-sans);
+        }
+        .promise-seal-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(190,100,90,0.45); }
+        .promise-seal-btn:active { transform: scale(0.96); }
+        .promise-sealed {
+            display: none;
+            background: linear-gradient(135deg, #fff8f6, #fef0ee);
+            border: 2px solid var(--rose-light);
+            border-radius: var(--radius-md); padding: 24px;
+            position: relative;
+        }
+        .promise-sealed.visible { display: block; animation: sealReveal 0.6s var(--transition-bounce); }
+        @keyframes sealReveal {
+            from { opacity: 0; transform: scale(0.8) rotateZ(-3deg); }
+            to { opacity: 1; transform: scale(1) rotateZ(0); }
+        }
+        .promise-sealed-text {
+            font-family: var(--font-serif);
+            font-size: 1.1rem; color: var(--text-primary);
+            line-height: 1.8; white-space: pre-wrap;
+            margin: 12px 0;
+        }
+        .promise-wax-seal {
+            font-size: 3rem;
+            filter: drop-shadow(0 3px 6px rgba(200,100,100,0.3));
+        }
+        .promise-sealed-date {
+            font-size: 0.8rem; color: var(--text-light); margin-top: 8px;
+        }
+
+        /* ========== 晚餐邀请 ========== */
+        .dinner-card { text-align: center; }
+        .dinner-card .dinner-icon {
+            font-size: 3rem;
+            animation: dinnerGlow 2.5s ease-in-out infinite;
+        }
+        @keyframes dinnerGlow {
+            0%, 100% { filter: drop-shadow(0 0 6px rgba(200,150,100,0.2)); }
+            50% { filter: drop-shadow(0 0 20px rgba(220,160,100,0.5)); }
+        }
+        .dinner-title {
+            font-family: var(--font-serif);
+            font-size: 1.5rem; color: var(--accent-deep);
+            margin-bottom: 16px;
+        }
+        .dinner-details {
+            display: flex; flex-wrap: wrap; gap: 12px;
+            justify-content: center; margin: 16px 0;
+        }
+        .dinner-detail-item {
+            flex: 1 1 120px;
+            background: #fef9f7;
+            border-radius: var(--radius-sm);
+            padding: 14px 10px;
+            border: 1px solid rgba(200,170,150,0.3);
+        }
+        .dinner-detail-item .detail-emoji { font-size: 1.6rem; }
+        .dinner-detail-item .detail-label { font-size: 0.7rem; color: var(--text-light); letter-spacing: 1px; }
+        .dinner-detail-item .detail-value { font-weight: 600; font-size: 0.9rem; }
+
+        .buttons-container {
+            display: flex; gap: 16px; justify-content: center;
+            margin-top: 20px; flex-wrap: wrap;
+        }
+        .rsvp-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #d4857b, #c06b6b);
+            color: #fff;
+            font-size: 1rem; font-weight: 600; letter-spacing: 1px;
+            padding: 12px 32px; border-radius: 50px;
+            cursor: pointer; border: none;
+            box-shadow: 0 6px 24px rgba(190,100,90,0.35);
+            transition: var(--transition-bounce);
+            position: relative; font-family: var(--font-sans);
+        }
+        .rsvp-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(190,100,90,0.45); }
+        .rsvp-btn:active { transform: scale(0.96); }
+        .escape-btn {
+            background: #f0e0dc; color: #8b5e5e;
+            box-shadow: 0 4px 12px rgba(150,100,100,0.2);
+            transition: left 0.2s ease, top 0.2s ease, transform 0.2s ease;
+            position: relative;
+        }
+        .escape-btn:hover { background: #f5e8e4; }
+
+        /* ========== 爱心进度条 ========== */
+        .love-meter {
+            position: fixed; bottom: 20px; left: 20px;
+            z-index: 2000;
+            background: rgba(255,253,251,0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 16px; padding: 12px 16px;
+            box-shadow: var(--shadow-md);
+            border: 1.5px solid var(--rose-light);
+            min-width: 160px;
+            transition: transform 0.3s, opacity 0.3s;
+            opacity: 0; transform: translateY(20px);
+        }
+        .love-meter.visible { opacity: 1; transform: translateY(0); }
+        .love-meter-title {
+            font-size: 0.75rem; color: var(--text-light);
+            letter-spacing: 1px; margin-bottom: 6px;
+            text-align: center;
+        }
+        .love-meter-bar {
+            width: 100%; height: 8px;
+            background: #f5e0e3; border-radius: 4px;
+            overflow: hidden;
+        }
+        .love-meter-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, #e8a0a8, #d4857b, #c06b6b);
+            border-radius: 4px;
+            transition: width 0.6s var(--transition-bounce);
+        }
+        .love-meter-label {
+            font-family: var(--font-serif);
+            font-size: 0.8rem; color: var(--accent-deep);
+            text-align: center; margin-top: 4px;
+        }
+        .love-meter-count {
+            font-size: 0.7rem; color: var(--text-light);
+            text-align: center;
+        }
+
+        /* 满级烟花 */
+        .love-max-celebration {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none; z-index: 3000;
+        }
+        .firework {
+            position: absolute;
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            animation: fireworkBurst 1s ease-out forwards;
+        }
+        @keyframes fireworkBurst {
+            0% { opacity: 1; transform: translate(0, 0) scale(1); }
+            100% { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(0); }
+        }
+
+        /* ========== 关闭 ========== */
+        .closing-section {
+            text-align: center; padding: 20px 0 40px;
+        }
+        .closing-hearts {
+            font-size: 2rem;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        .heart-particle {
+            position: fixed; pointer-events: none; z-index: 100;
+            font-size: 1.5rem;
+            animation: heartBurst 1.2s ease-out forwards;
+        }
+        @keyframes heartBurst {
+            0% { opacity: 1; transform: translate(0, 0) scale(1); }
+            100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0); }
+        }
+
+        .secret-message {
+            font-size: 0.85rem; color: var(--accent-deep);
+            margin-top: 8px; opacity: 0.8; font-style: italic;
+            min-height: 1.5em;
+        }
+        .interactive-heart {
+            display: inline-block; cursor: pointer;
+            font-size: 1.8rem; margin: 0 6px;
+            transition: transform 0.2s;
+        }
+        .interactive-heart:hover { transform: scale(1.3); }
+
+        /* 音乐按钮 */
+        .music-toggle {
+            position: fixed; bottom: 20px; right: 20px;
+            z-index: 2000;
+            background: rgba(255,253,251,0.92);
+            backdrop-filter: blur(8px);
+            border: 1.5px solid var(--rose-light);
+            border-radius: 50%;
+            width: 44px; height: 44px;
+            font-size: 1.4rem;
+            box-shadow: var(--shadow-md);
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: 0.3s;
+        }
+        .music-toggle:hover { transform: scale(1.1); }
+        .music-toggle.playing { animation: musicSpin 3s linear infinite; }
+        @keyframes musicSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 600px) {
+            .envelope-body { width: 75vw; height: 55vw; }
+            .seal { font-size: 2.2rem; }
+            .stamp { font-size: 1.8rem; }
+            .main-container { padding: 16px 12px 40px; gap: 20px; }
+            .skincare-cards { gap: 8px; }
+            .skincare-item { flex: 1 1 90px; padding: 12px 6px; }
+            .dinner-detail-item { flex: 1 1 80px; padding: 10px 6px; }
+            .buttons-container { flex-direction: column; align-items: center; }
+            .escape-btn { width: 80%; }
+            .love-meter { left: 10px; bottom: 10px; min-width: 140px; padding: 10px 12px; }
+            .scratch-area { width: 240px; height: 100px; }
+            .countdown-item { padding: 10px 12px; min-width: 60px; }
+            .countdown-number { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 花瓣 -->
+<div id="petals-container"></div>
+
+<!-- ========== 信封封面 ========== -->
+<div id="envelope-overlay" class="closed">
+    <span class="bg-sparkle" style="top:15%;left:10%;">✨</span>
+    <span class="bg-sparkle" style="top:25%;right:12%;animation-delay:0.5s;">🌟</span>
+    <span class="bg-sparkle" style="bottom:20%;left:8%;animation-delay:1s;">💫</span>
+    <span class="bg-sparkle" style="bottom:15%;right:15%;animation-delay:1.8s;">🩷</span>
+    <span class="bg-sparkle" style="top:40%;left:18%;animation-delay:0.7s;font-size:2.2rem;">🌸</span>
+    <span class="bg-sparkle" style="top:35%;right:8%;animation-delay:2.2s;font-size:2rem;">🌷</span>
+
+    <div class="envelope-container" id="envelopeContainer">
+        <div class="envelope-body">
+            <div class="envelope-flap"></div>
+            <span class="stamp">🐱</span>
+            <span class="seal">❤️</span>
+            <div style="font-family:var(--font-serif); color:#c06b6b; font-size:1.1rem; letter-spacing:1px; margin-top:40px; opacity:0.9;">
+                To My Love
+            </div>
+        </div>
+        <div class="envelope-shadow"></div>
+        <div class="envelope-hint">💌 轻触打开你的情书 💌</div>
+    </div>
+</div>
+
+<!-- ========== 主内容 ========== -->
+<div id="mainContent">
+<div class="main-container">
+
+    <!-- 倒计时 -->
+    <section class="countdown-section" id="countdownSection">
+        <div class="countdown-label">💕 距离 520 还有 💕</div>
+        <div class="countdown-display" id="countdownDisplay"></div>
+    </section>
+
+    <!-- Hero -->
+    <section class="hero-section">
+        <div class="hero-date-badge">✨ 5月20日 ✨</div>
+        <h1 class="hero-title">520</h1>
+        <p class="hero-subtitle">这一天，只想和你在一起</p>
+        <span class="hero-heart">💝</span>
+    </section>
+
+    <!-- 情书 -->
+    <div class="card love-letter-card animate-in" data-animate>
+        <div class="letter-header">
+            <span class="icon-envelope">💌</span>
+            <span>致我最亲爱的你</span>
+        </div>
+        <div class="letter-body" id="letterBody">
+            <p>嗨，我的女孩：</p>
+            <p style="margin-top:12px;">
+                最近我一直在悄悄观察你——<br>
+                看到你熬夜到很晚，
+                脸上冒出了几颗<span class="red-bean">小红豆</span>，<br>
+                每次看到，我都好心疼。
+            </p>
+            <p style="margin-top:12px;">
+                古人说"红豆最相思"，<br>
+                可我不想只远远地相思，<br>
+                我想<span class="highlight">实实在在地照顾你</span>。
+            </p>
+            <p style="margin-top:12px;">
+                所以，520那天，<br>
+                我准备了一份特别的惊喜——<br>
+                不是因为你不够好看，<br>
+                而是想让你在每一个疲惫的清晨，<br>
+                都能被温柔地对待。
+            </p>
+        </div>
+        <div class="letter-signature">—— 一直爱你的我</div>
+        <div style="text-align:center; margin-top:16px;">
+            <span class="interactive-heart" id="loveHeart">💗</span>
+            <span class="interactive-heart" id="loveHeart2">💖</span>
+            <span class="interactive-heart" id="loveHeart3">💘</span>
+            <p class="secret-message" id="loveMessage">点一点上面的爱心，有悄悄话</p>
+        </div>
+    </div>
+
+    <!-- 刮刮卡 -->
+    <div class="card scratch-card-section animate-in" data-animate>
+        <div class="scratch-card-title">🎫 刮开看看今日情话 🎫</div>
+        <div class="scratch-area" id="scratchArea">
+            <div class="scratch-result" id="scratchResult"></div>
+            <canvas class="scratch-canvas" id="scratchCanvas"></canvas>
+        </div>
+        <p class="scratch-hint" id="scratchHint">👆 用手指（或鼠标）轻轻刮开涂层</p>
+    </div>
+
+    <!-- 惊喜揭晓 -->
+    <div class="card surprise-section animate-in" data-animate id="surpriseSection">
+        <div class="surprise-label">🎀 点 击 揭 晓 惊 喜 🎀</div>
+        <div class="gift-box-wrapper" id="giftBox">
+            <span class="gift-box">🎁</span>
+        </div>
+        <p class="gift-hint" id="giftHint">👆 点点这个礼物盒</p>
+        <div class="surprise-content" id="surpriseContent">
+            <div class="surprise-inner">
+                <p class="surprise-title">✨ 你的专属 · 温柔修护套装 ✨</p>
+                <div class="skincare-cards">
+                    <div class="skincare-item">
+                        <span class="skincare-icon">🧴</span>
+                        <div class="skincare-name">温和洁面</div>
+                        <div class="skincare-desc">洗去所有疲惫</div>
+                    </div>
+                    <div class="skincare-item">
+                        <span class="skincare-icon">💧</span>
+                        <div class="skincare-name">保湿柔肤水</div>
+                        <div class="skincare-desc">补满爱的水分</div>
+                    </div>
+                    <div class="skincare-item">
+                        <span class="skincare-icon">✨</span>
+                        <div class="skincare-name">修护乳液</div>
+                        <div class="skincare-desc">锁住温柔时光</div>
+                    </div>
+                </div>
+                <p style="margin-top:12px; font-size:0.85rem; color:var(--text-light);">
+                    还有一个隐藏礼物：<strong style="color:var(--accent-deep);">我的吻 💋</strong>，最好的护肤品。
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 爱的骰子 -->
+    <div class="card dice-section animate-in" data-animate>
+        <div class="dice-title">🎲 520约会骰子 🎲</div>
+        <div class="dice-subtitle">不知道约会干嘛？摇一摇命运帮你决定！</div>
+        <div class="dice-container">
+            <button class="dice-btn" id="diceBtn">🎲</button>
+            <div class="dice-result" id="diceResult">
+                <span class="dice-result-emoji" id="diceEmoji"></span>
+                <span class="dice-result-text" id="diceText"></span>
+                <span class="dice-result-desc" id="diceDesc"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 承诺卡 -->
+    <div class="card promise-section animate-in" data-animate>
+        <div class="promise-title">📜 写一个爱的承诺 📜</div>
+        <div class="promise-subtitle">写下你想对 TA 说的话，用爱封印</div>
+        <div class="promise-input-area" id="promiseInput">
+            <textarea class="promise-textarea" id="promiseText" placeholder="我承诺……&#10;&#10;比如：我承诺每天都说爱你，哪怕忙到飞起也不会忘记～" maxlength="200"></textarea>
+            <button class="promise-seal-btn" id="promiseSealBtn">💋 封印这份承诺</button>
+        </div>
+        <div class="promise-sealed" id="promiseSealed">
+            <div class="promise-wax-seal">💌</div>
+            <div class="promise-sealed-text" id="promiseSealedText"></div>
+            <div class="promise-wax-seal">🫶</div>
+            <div class="promise-sealed-date" id="promiseSealedDate"></div>
+        </div>
+    </div>
+
+    <!-- 晚餐邀请 -->
+    <div class="card dinner-card animate-in" data-animate>
+        <span class="dinner-icon">🕯️</span>
+        <p class="dinner-title">520 · 浪漫晚餐邀请</p>
+        <div class="dinner-details">
+            <div class="dinner-detail-item">
+                <span class="detail-emoji">📅</span><span class="detail-label">日期</span><span class="detail-value">5月20日</span>
+            </div>
+            <div class="dinner-detail-item">
+                <span class="detail-emoji">⏰</span><span class="detail-label">时间</span><span class="detail-value">18:30</span>
+            </div>
+            <div class="dinner-detail-item">
+                <span class="detail-emoji">📍</span><span class="detail-label">地点</span><span class="detail-value">老地方见</span>
+            </div>
+        </div>
+        <p style="font-style:italic; color:var(--text-secondary);">
+            "我想在烛光下看着你的眼睛，<br>把心里所有温柔的句子，一句一句说给你听。"
+        </p>
+        <div class="buttons-container">
+            <button class="rsvp-btn" id="acceptBtn">💖 我愿意 · 期待520</button>
+            <button class="rsvp-btn escape-btn" id="escapeBtn">😅 我再想想</button>
+        </div>
+    </div>
+
+    <!-- 结尾 -->
+    <div class="closing-section animate-in" data-animate>
+        <div class="closing-hearts">💕 💗 💕</div>
+        <p style="font-family:var(--font-serif); color:var(--text-light);">5月20日 · 不见不散</p>
+        <p style="font-size:0.8rem; color:var(--text-light);">你的美丽，由我来守护 🌹</p>
+    </div>
+
+</div>
+</div>
+
+<!-- 爱心进度条 -->
+<div class="love-meter" id="loveMeter">
+    <div class="love-meter-title">💕 爱的温度计</div>
+    <div class="love-meter-bar">
+        <div class="love-meter-fill" id="loveMeterFill"></div>
+    </div>
+    <div class="love-meter-label" id="loveMeterLabel">萌芽中…</div>
+    <div class="love-meter-count" id="loveMeterCount">0 / 10</div>
+</div>
+
+<!-- 音乐按钮 -->
+<button class="music-toggle" id="musicToggle" title="暂停/播放音乐">🎵</button>
+
+<script>
+(function() {
+    'use strict';
+
+    // ===========================
+    //  Web Audio API 音乐盒
+    // ===========================
+    class MusicBox {
+        constructor() {
+            this.ctx = null;
+            this.masterGain = null;
+            this.playing = false;
+            this.timeouts = [];
+        }
+
+        init() {
+            if (this.ctx) return;
+            this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = 0.25;
+
+            this.delay = this.ctx.createDelay();
+            this.delay.delayTime.value = 0.35;
+            this.delayFeedback = this.ctx.createGain();
+            this.delayFeedback.gain.value = 0.2;
+            this.delay.connect(this.delayFeedback);
+            this.delayFeedback.connect(this.delay);
+
+            this.delayGain = this.ctx.createGain();
+            this.delayGain.gain.value = 0.15;
+            this.delay.connect(this.delayGain);
+            this.delayGain.connect(this.ctx.destination);
+
+            this.masterGain.connect(this.ctx.destination);
+            this.masterGain.connect(this.delay);
+        }
+
+        playNote(freq, startTime, duration, volume) {
+            if (!this.ctx) return;
+            const vol = volume || 0.5;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, startTime);
+
+            const osc2 = this.ctx.createOscillator();
+            const gain2 = this.ctx.createGain();
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(freq * 2, startTime);
+            gain2.gain.setValueAtTime(0, startTime);
+            gain2.gain.linearRampToValueAtTime(vol * 0.12, startTime + 0.01);
+            gain2.gain.exponentialRampToValueAtTime(0.001, startTime + duration * 0.6);
+            osc2.connect(gain2);
+            gain2.connect(this.masterGain);
+            osc2.start(startTime);
+            osc2.stop(startTime + duration);
+
+            gain.gain.setValueAtTime(0, startTime);
+            gain.gain.linearRampToValueAtTime(vol, startTime + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(startTime);
+            osc.stop(startTime + duration);
+        }
+
+        getMelody() {
+            const C4=261.63, D4=293.66, E4=329.63, F4=349.23, G4=392.00, A4=440.00, B4=493.88;
+            const C5=523.25, D5=587.33, E5=659.25, F5=698.46, G5=783.99, A5=880.00;
+            const t = 0.38;
+            return [
+                {f:E5,t:0,d:t*1.5},     {f:D5,t:t*1.5,d:t},     {f:C5,t:t*2.5,d:t*2},
+                {f:E5,t:t*5,d:t*1.5},   {f:D5,t:t*6.5,d:t},     {f:C5,t:t*7.5,d:t},     {f:A4,t:t*8.5,d:t*1.5},
+                {f:G4,t:t*10.5,d:t*1.5},{f:A4,t:t*12,d:t},       {f:C5,t:t*13,d:t*2},
+                {f:D5,t:t*15.5,d:t*1.5},{f:C5,t:t*17,d:t},       {f:A4,t:t*18,d:t},      {f:G4,t:t*19,d:t*2},
+
+                {f:E5,t:t*22,d:t*1.5},  {f:G5,t:t*23.5,d:t},     {f:E5,t:t*24.5,d:t*2},
+                {f:D5,t:t*27,d:t*1.5},  {f:E5,t:t*28.5,d:t},     {f:C5,t:t*29.5,d:t*2},
+                {f:A4,t:t*32,d:t*1.5},  {f:C5,t:t*33.5,d:t},     {f:D5,t:t*34.5,d:t},    {f:E5,t:t*35.5,d:t*1.5},
+                {f:C5,t:t*37.5,d:t*2},
+
+                {f:G4,t:t*40,d:t*0.6,v:0.3},{f:C5,t:t*40.6,d:t*0.6,v:0.3},{f:E5,t:t*41.2,d:t*0.6,v:0.3},
+                {f:G4,t:t*42,d:t*0.6,v:0.3},{f:C5,t:t*42.6,d:t*0.6,v:0.3},{f:E5,t:t*43.2,d:t*0.6,v:0.3},
+                {f:A4,t:t*44,d:t*0.6,v:0.3},{f:C5,t:t*44.6,d:t*0.6,v:0.3},{f:E5,t:t*45.2,d:t*0.6,v:0.3},
+                {f:G4,t:t*46,d:t*0.6,v:0.3},{f:B4,t:t*46.6,d:t*0.6,v:0.3},{f:D5,t:t*47.2,d:t*0.6,v:0.3},
+            ];
+        }
+
+        play() {
+            if (this.playing) return;
+            this.init();
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+            this.playing = true;
+            this._scheduleLoop();
+        }
+
+        _scheduleLoop() {
+            if (!this.playing) return;
+            const melody = this.getMelody();
+            const now = this.ctx.currentTime + 0.05;
+            melody.forEach(n => this.playNote(n.f, now + n.t, n.d, n.v));
+            const loopDur = melody[melody.length - 1].t + melody[melody.length - 1].d + 1.0;
+            const tid = setTimeout(() => this._scheduleLoop(), loopDur * 1000);
+            this.timeouts.push(tid);
+        }
+
+        pause() {
+            this.playing = false;
+            this.timeouts.forEach(t => clearTimeout(t));
+            this.timeouts = [];
+            if (this.ctx) this.ctx.suspend();
+        }
+
+        toggle() {
+            if (this.playing) { this.pause(); return false; }
+            else { this.play(); return true; }
+        }
+    }
+
+    const musicBox = new MusicBox();
+    const musicToggle = document.getElementById('musicToggle');
+
+    musicToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isPlaying = musicBox.toggle();
+        musicToggle.textContent = isPlaying ? '🎵' : '🔇';
+        musicToggle.classList.toggle('playing', isPlaying);
+    });
+
+    // ===========================
+    //  信封交互
+    // ===========================
+    const envelopeOverlay = document.getElementById('envelope-overlay');
+    const envelopeContainer = document.getElementById('envelopeContainer');
+
+    envelopeOverlay.addEventListener('click', function() {
+        if (envelopeOverlay.classList.contains('open')) return;
+        envelopeContainer.classList.add('envelope-opening');
+
+        musicBox.play();
+        musicToggle.textContent = '🎵';
+        musicToggle.classList.add('playing');
+
+        addLovePoint('open-envelope');
+
+        // 用户手势触发摇一摇权限申请 (iOS 13+ 必需)
+        if ('ontouchstart' in window) {
+            enableShake();
+        }
+
+        setTimeout(() => {
+            envelopeOverlay.classList.add('open');
+            envelopeOverlay.classList.remove('closed');
+            window.scrollTo(0, 0);
+            document.getElementById('loveMeter').classList.add('visible');
+        }, 700);
+    });
+
+    // ===========================
+    //  鼠标爱心尾迹
+    // ===========================
+    const heartEmojis = ['💗', '💖', '💕', '🩷', '✨', '🌸'];
+    let lastTrailTime = 0;
+
+    document.addEventListener('mousemove', (e) => {
+        const now = Date.now();
+        if (now - lastTrailTime < 80) return;
+        lastTrailTime = now;
+
+        const heart = document.createElement('span');
+        heart.className = 'cursor-heart';
+        heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+        heart.style.left = (e.clientX - 7 + (Math.random() - 0.5) * 16) + 'px';
+        heart.style.top = (e.clientY - 7 + (Math.random() - 0.5) * 16) + 'px';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 800);
+    });
+
+    // 点击任意处爆出爱心
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('.rsvp-btn') || e.target.closest('.dice-btn') ||
+            e.target.closest('.music-toggle') || e.target.closest('#envelope-overlay') ||
+            e.target.closest('.scratch-area') || e.target.closest('.promise-textarea')) return;
+
+        for (let i = 0; i < 5; i++) {
+            const p = document.createElement('span');
+            p.className = 'heart-particle';
+            p.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+            p.style.left = e.clientX + 'px';
+            p.style.top = e.clientY + 'px';
+            p.style.fontSize = (Math.random() * 12 + 10) + 'px';
+            p.style.setProperty('--dx', (Math.random() - 0.5) * 120 + 'px');
+            p.style.setProperty('--dy', -Math.random() * 120 - 30 + 'px');
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 1200);
+        }
+    });
+
+    // ===========================
+    //  花瓣
+    // ===========================
+    const petalsContainer = document.getElementById('petals-container');
+    const petalEmojis = ['🌸', '💮', '🌷', '🩷', '🌺', '✿', '❀'];
+
+    function createPetal() {
+        if (petalsContainer.querySelectorAll('.petal').length > 28) return;
+        const petal = document.createElement('span');
+        petal.classList.add('petal');
+        petal.style.left = Math.random() * 100 + 'vw';
+        petal.style.setProperty('--sway', (Math.random() - 0.5) * 150 + 'px');
+        petal.style.animation = 'petalFall ' + (Math.random()*10+8) + 's linear ' + (Math.random()*5) + 's forwards';
+        if (Math.random() > 0.3) {
+            petal.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+            petal.style.fontSize = Math.random() * 16 + 12 + 'px';
+        } else {
+            petal.style.width = Math.random() * 12 + 8 + 'px';
+            petal.style.height = (Math.random() * 12 + 8) * 1.4 + 'px';
+            petal.style.background = '#f8c8d0';
+            petal.style.borderRadius = '50% 0 50% 50%';
+        }
+        petalsContainer.appendChild(petal);
+        setTimeout(() => { if (petal.parentNode) petal.remove(); }, 20000);
+    }
+    setInterval(createPetal, 900);
+    for (let i = 0; i < 12; i++) setTimeout(createPetal, i * 200);
+
+    // ===========================
+    //  滚动动画
+    // ===========================
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.2 });
+    document.querySelectorAll('[data-animate]').forEach(el => observer.observe(el));
+
+    setTimeout(() => {
+        document.querySelectorAll('[data-animate]').forEach(el => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight && rect.bottom > 0) el.classList.add('visible');
+        });
+    }, 500);
+
+    // ===========================
+    //  倒计时
+    // ===========================
+    function updateCountdown() {
+        const now = new Date();
+        const year = now.getFullYear();
+        let target = new Date(year, 4, 20, 0, 0, 0);
+        if (now > target) target = new Date(year + 1, 4, 20, 0, 0, 0);
+
+        const diff = target - now;
+        const display = document.getElementById('countdownDisplay');
+
+        if (diff <= 0 || (now.getMonth() === 4 && now.getDate() === 20)) {
+            display.innerHTML = '<div class="countdown-today">🎉 今天就是 520！🎉</div>';
+            return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        display.innerHTML =
+            '<div class="countdown-item"><div class="countdown-number">' + days + '</div><div class="countdown-unit">天</div></div>' +
+            '<div class="countdown-item"><div class="countdown-number">' + String(hours).padStart(2,'0') + '</div><div class="countdown-unit">时</div></div>' +
+            '<div class="countdown-item"><div class="countdown-number">' + String(mins).padStart(2,'0') + '</div><div class="countdown-unit">分</div></div>' +
+            '<div class="countdown-item"><div class="countdown-number">' + String(secs).padStart(2,'0') + '</div><div class="countdown-unit">秒</div></div>';
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // ===========================
+    //  爱心进度条
+    // ===========================
+    let lovePoints = 0;
+    const maxLovePoints = 10;
+    const earnedBadges = new Set();
+    const loveLabels = [
+        '萌芽中…', '有点心动', '小鹿乱撞', '怦然心动',
+        '心心相印', '如胶似漆', '甜蜜超载', '热恋模式',
+        '灵魂伴侣', '命中注定', '💖 爱满分！'
+    ];
+
+    function addLovePoint(badge) {
+        if (earnedBadges.has(badge)) return;
+        earnedBadges.add(badge);
+        lovePoints = Math.min(lovePoints + 1, maxLovePoints);
+
+        const fill = document.getElementById('loveMeterFill');
+        const label = document.getElementById('loveMeterLabel');
+        const count = document.getElementById('loveMeterCount');
+
+        fill.style.width = (lovePoints / maxLovePoints * 100) + '%';
+        label.textContent = loveLabels[lovePoints] || loveLabels[loveLabels.length - 1];
+        count.textContent = lovePoints + ' / ' + maxLovePoints;
+
+        if (lovePoints >= maxLovePoints) {
+            setTimeout(celebrateMaxLove, 300);
+        }
+    }
+
+    function celebrateMaxLove() {
+        const container = document.createElement('div');
+        container.className = 'love-max-celebration';
+        document.body.appendChild(container);
+
+        const colors = ['#ff6b8a', '#ff8fa3', '#ffb3c1', '#ffd6e0', '#c9184a', '#ff4d6d'];
+        for (let burst = 0; burst < 5; burst++) {
+            setTimeout(() => {
+                const cx = Math.random() * window.innerWidth;
+                const cy = Math.random() * window.innerHeight * 0.6;
+                for (let i = 0; i < 30; i++) {
+                    const dot = document.createElement('div');
+                    dot.className = 'firework';
+                    dot.style.left = cx + 'px';
+                    dot.style.top = cy + 'px';
+                    dot.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    const angle = (Math.PI * 2 / 30) * i + Math.random() * 0.5;
+                    const dist = 60 + Math.random() * 100;
+                    dot.style.setProperty('--fx', Math.cos(angle) * dist + 'px');
+                    dot.style.setProperty('--fy', Math.sin(angle) * dist + 'px');
+                    container.appendChild(dot);
+                }
+            }, burst * 400);
+        }
+        setTimeout(() => container.remove(), 3000);
+    }
+
+    // ===========================
+    //  刮刮卡
+    // ===========================
+    const scratchMessages = [
+        '💕 遇见你是我最美丽的意外',
+        '🌸 你是我写过最美的情诗',
+        '💗 想牵你的手 从心动到白头',
+        '✨ 全世界都在暗淡 只有你在闪',
+        '🌷 你是限量版的温柔',
+        '💖 我对你的喜欢 溢出了整个银河',
+        '🩷 如果可以重来 我还是会选择遇见你',
+        '🌟 你笑的时候 全世界都在发光',
+    ];
+
+    (function initScratchCard() {
+        const result = document.getElementById('scratchResult');
+        result.textContent = scratchMessages[Math.floor(Math.random() * scratchMessages.length)];
+
+        const canvas = document.getElementById('scratchCanvas');
+        const area = document.getElementById('scratchArea');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = area.offsetWidth;
+            canvas.height = area.offsetHeight;
+            drawCover();
+        }
+
+        function drawCover() {
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, '#e8b4ad');
+            gradient.addColorStop(0.5, '#d4857b');
+            gradient.addColorStop(1, '#c06b6b');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = 'rgba(255,255,255,0.25)';
+            ctx.font = '14px ' + getComputedStyle(document.body).fontFamily;
+            ctx.textAlign = 'center';
+            ctx.fillText('✨ 刮一刮这里 ✨', canvas.width/2, canvas.height/2 + 5);
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        let scratching = false;
+        let scratchDone = false;
+
+        function scratch(x, y) {
+            if (scratchDone) return;
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(x, y, 22, 0, Math.PI * 2);
+            ctx.fill();
+            checkScratchComplete();
+        }
+
+        function checkScratchComplete() {
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            let transparent = 0;
+            for (let i = 3; i < imgData.data.length; i += 4) {
+                if (imgData.data[i] === 0) transparent++;
+            }
+            if (transparent / (imgData.data.length / 4) > 0.45 && !scratchDone) {
+                scratchDone = true;
+                canvas.style.transition = 'opacity 0.5s';
+                canvas.style.opacity = '0';
+                document.getElementById('scratchHint').textContent = '💝 今日情话已揭晓！';
+                addLovePoint('scratch');
+            }
+        }
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches ? e.touches[0] : e;
+            return { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
+        }
+
+        canvas.addEventListener('mousedown', (e) => { scratching = true; const p = getPos(e); scratch(p.x, p.y); });
+        canvas.addEventListener('mousemove', (e) => { if (scratching) { const p = getPos(e); scratch(p.x, p.y); } });
+        canvas.addEventListener('mouseup', () => scratching = false);
+        canvas.addEventListener('mouseleave', () => scratching = false);
+
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); scratching = true; const p = getPos(e); scratch(p.x, p.y); });
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); if (scratching) { const p = getPos(e); scratch(p.x, p.y); } });
+        canvas.addEventListener('touchend', () => scratching = false);
+    })();
+
+    // ===========================
+    //  惊喜揭晓
+    // ===========================
+    const giftBox = document.getElementById('giftBox');
+    const surpriseContent = document.getElementById('surpriseContent');
+    let giftRevealed = false;
+
+    giftBox.addEventListener('click', () => {
+        if (giftRevealed) return;
+        giftRevealed = true;
+        surpriseContent.classList.add('revealed');
+        document.getElementById('giftHint').textContent = '🎉 惊喜来啦！';
+        giftBox.querySelector('.gift-box').textContent = '🎊';
+        setTimeout(() => { giftBox.querySelector('.gift-box').textContent = '🎁'; }, 2500);
+
+        addLovePoint('gift');
+
+        for (let i = 0; i < 16; i++) {
+            const p = document.createElement('span');
+            p.className = 'heart-particle';
+            p.textContent = ['❤️','💖','💗','✨'][i%4];
+            const rect = giftBox.getBoundingClientRect();
+            p.style.left = rect.left + rect.width/2 + 'px';
+            p.style.top = rect.top + rect.height/2 + 'px';
+            p.style.setProperty('--dx', (Math.random()-0.5)*200 + 'px');
+            p.style.setProperty('--dy', -Math.random()*200-60 + 'px');
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 1200);
+        }
+    });
+
+    // ===========================
+    //  爱的骰子
+    // ===========================
+    const diceOptions = [
+        { emoji: '🎬', text: '一起看一部甜甜的电影', desc: '选一部催泪的爱情片，准备好纸巾和拥抱' },
+        { emoji: '🍰', text: '一起做一个蛋糕', desc: '就算失败了也会很甜，因为有你在身边' },
+        { emoji: '🌃', text: '去散一个月光下的步', desc: '手牵手走到路的尽头，再走回来' },
+        { emoji: '📸', text: '去拍一组情侣照', desc: '记录此刻的美好，老了翻出来回忆' },
+        { emoji: '🎤', text: '一起去KTV唱情歌', desc: '唱一首「我只在乎你」给对方听' },
+        { emoji: '🎮', text: '一起打游戏到天亮', desc: '你负责打怪，我负责给你递水和亲亲' },
+        { emoji: '🧸', text: '去夹娃娃送给TA', desc: '夹不到也没关系，最大的玩偶是我呀' },
+        { emoji: '💐', text: '去花市买一束花', desc: '不需要理由，就是想看你抱着花笑' },
+        { emoji: '🏖️', text: '找一个安静的地方发呆', desc: '什么都不做，只是安静待在一起' },
+        { emoji: '✏️', text: '互相写一封手写信', desc: '在手机时代，手写的温度更珍贵' },
+    ];
+    const diceBtn = document.getElementById('diceBtn');
+    let diceRolling = false;
+
+    diceBtn.addEventListener('click', () => {
+        if (diceRolling) return;
+        diceRolling = true;
+        diceBtn.classList.add('rolling');
+        document.getElementById('diceResult').classList.remove('show');
+
+        addLovePoint('dice');
+
+        setTimeout(() => {
+            diceBtn.classList.remove('rolling');
+            const opt = diceOptions[Math.floor(Math.random() * diceOptions.length)];
+            document.getElementById('diceEmoji').textContent = opt.emoji;
+            document.getElementById('diceText').textContent = opt.text;
+            document.getElementById('diceDesc').textContent = opt.desc;
+            document.getElementById('diceResult').classList.add('show');
+            diceBtn.textContent = opt.emoji;
+            setTimeout(() => { diceBtn.textContent = '🎲'; }, 2000);
+            diceRolling = false;
+        }, 800);
+    });
+
+    // ===========================
+    //  承诺卡
+    // ===========================
+    document.getElementById('promiseSealBtn').addEventListener('click', () => {
+        const text = document.getElementById('promiseText').value.trim();
+        if (!text) {
+            document.getElementById('promiseText').style.borderColor = '#e88';
+            setTimeout(() => document.getElementById('promiseText').style.borderColor = '', 1500);
+            return;
+        }
+
+        document.getElementById('promiseInput').style.display = 'none';
+        document.getElementById('promiseSealedText').textContent = text;
+
+        const now = new Date();
+        const dateStr = now.getFullYear() + '年' + (now.getMonth()+1) + '月' + now.getDate() + '日';
+        document.getElementById('promiseSealedDate').textContent = '封印于 ' + dateStr + ' · 永不过期';
+
+        const sealed = document.getElementById('promiseSealed');
+        sealed.classList.add('visible');
+
+        addLovePoint('promise');
+
+        for (let i = 0; i < 12; i++) {
+            const p = document.createElement('span');
+            p.className = 'heart-particle';
+            p.textContent = ['💌','💋','🫶','✨'][i%4];
+            const rect = sealed.getBoundingClientRect();
+            p.style.left = rect.left + rect.width/2 + 'px';
+            p.style.top = rect.top + 'px';
+            p.style.setProperty('--dx', (Math.random()-0.5)*180 + 'px');
+            p.style.setProperty('--dy', -Math.random()*150-40 + 'px');
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 1200);
+        }
+    });
+
+    // ===========================
+    //  逃跑按钮
+    // ===========================
+    const escapeBtn = document.getElementById('escapeBtn');
+
+    function moveEscape() {
+        const maxX = window.innerWidth - escapeBtn.offsetWidth - 20;
+        const maxY = window.innerHeight - escapeBtn.offsetHeight - 20;
+        escapeBtn.style.position = 'fixed';
+        escapeBtn.style.left = Math.max(10, Math.random() * maxX) + 'px';
+        escapeBtn.style.top = Math.max(10, Math.random() * maxY) + 'px';
+        escapeBtn.style.zIndex = '200';
+    }
+    escapeBtn.addEventListener('mouseenter', () => { if (window.innerWidth > 600) moveEscape(); });
+    escapeBtn.addEventListener('click', (e) => { e.preventDefault(); moveEscape(); });
+    escapeBtn.addEventListener('touchstart', (e) => { e.preventDefault(); moveEscape(); });
+
+    // ===========================
+    //  接受按钮
+    // ===========================
+    const acceptBtn = document.getElementById('acceptBtn');
+    acceptBtn.addEventListener('click', () => {
+        addLovePoint('accept');
+
+        for (let i = 0; i < 24; i++) {
+            const p = document.createElement('span');
+            p.className = 'heart-particle';
+            p.textContent = ['💖','💗','💞','✨','🎉','💐'][i%6];
+            const rect = acceptBtn.getBoundingClientRect();
+            p.style.left = rect.left + rect.width/2 + 'px';
+            p.style.top = rect.top + rect.height/2 + 'px';
+            p.style.setProperty('--dx', (Math.random()-0.5)*300 + 'px');
+            p.style.setProperty('--dy', -Math.random()*280-80 + 'px');
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 1200);
+        }
+        acceptBtn.textContent = '💞 太开心了！等你！';
+        setTimeout(() => { acceptBtn.textContent = '💖 我愿意 · 期待520'; }, 3000);
+    });
+
+    // ===========================
+    //  情话彩蛋
+    // ===========================
+    const messages = [
+        "你笑起来真好看，像春天的花一样 🌸",
+        "遇见你，是我这辈子最好的运气 🍀",
+        "想把世界上所有温柔都给你 💕",
+        "每一天都比昨天更爱你 💗",
+        "你是我的小太阳，熬夜也要为你发光 ☀️",
+        "看着你睡着的样子，就觉得世界好温柔 🌙",
+        "只要你在身边，哪里都是最好的风景 🏔️",
+        "我想和你一起慢慢变老 👫",
+        "你的名字是我见过最短的情诗 📝",
+        "全世界就这一个你，叫我怎么不珍惜 💎",
+    ];
+    const msgEl = document.getElementById('loveMessage');
+
+    function heartClickEffect(badge) {
+        return function() {
+            msgEl.style.opacity = '0';
+            setTimeout(() => {
+                msgEl.textContent = messages[Math.floor(Math.random() * messages.length)];
+                msgEl.style.opacity = '1';
+            }, 200);
+            addLovePoint(badge);
+        };
+    }
+
+    document.getElementById('loveHeart').addEventListener('click', heartClickEffect('heart-1'));
+    document.getElementById('loveHeart2').addEventListener('click', heartClickEffect('heart-2'));
+    document.getElementById('loveHeart3').addEventListener('click', heartClickEffect('heart-3'));
+
+    // ===========================
+    //  手机摇一摇 (iOS 13+ 需申请权限)
+    // ===========================
+    let lastShakeTime = 0;
+    let shakeListenerAttached = false;
+
+    function shakeHandler(e) {
+        const acc = e.accelerationIncludingGravity;
+        if (!acc) return;
+        const force = Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0);
+        if (force > 30 && Date.now() - lastShakeTime > 1500) {
+            lastShakeTime = Date.now();
+            addLovePoint('shake');
+
+            for (let i = 0; i < 24; i++) {
+                const p = document.createElement('span');
+                p.className = 'heart-particle';
+                p.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+                p.style.left = Math.random() * window.innerWidth + 'px';
+                p.style.top = Math.random() * window.innerHeight + 'px';
+                p.style.fontSize = (Math.random() * 14 + 14) + 'px';
+                p.style.setProperty('--dx', (Math.random() - 0.5) * 200 + 'px');
+                p.style.setProperty('--dy', -Math.random() * 200 + 'px');
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 1200);
+            }
+        }
+    }
+
+    function enableShake() {
+        if (shakeListenerAttached) return Promise.resolve(true);
+        if (typeof DeviceMotionEvent === 'undefined') return Promise.resolve(false);
+
+        // iOS 13+ 需要用户手势触发的权限请求
+        if (typeof DeviceMotionEvent.requestPermission === 'function') {
+            return DeviceMotionEvent.requestPermission().then(result => {
+                if (result === 'granted') {
+                    window.addEventListener('devicemotion', shakeHandler);
+                    shakeListenerAttached = true;
+                    return true;
+                }
+                return false;
+            }).catch(() => false);
+        }
+
+        // Android / 旧 iOS 直接挂监听
+        window.addEventListener('devicemotion', shakeHandler);
+        shakeListenerAttached = true;
+        return Promise.resolve(true);
+    }
+
+    // ===========================
+    //  页面滚动到底部彩蛋
+    // ===========================
+    let scrollEasterEgg = false;
+    window.addEventListener('scroll', () => {
+        if (scrollEasterEgg) return;
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+        if (scrollTop >= scrollHeight - 10) {
+            scrollEasterEgg = true;
+            addLovePoint('scroll-bottom');
+        }
+    });
+
+    // ===========================
+    //  长按页面彩蛋 (3秒)
+    // ===========================
+    let longPressTimer = null;
+    document.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button') || e.target.closest('textarea') || e.target.closest('canvas')) return;
+        longPressTimer = setTimeout(() => {
+            addLovePoint('long-press');
+            document.body.style.transition = 'filter 0.5s';
+            document.body.style.filter = 'saturate(1.5) brightness(1.05)';
+            setTimeout(() => { document.body.style.filter = ''; }, 2000);
+        }, 3000);
+    });
+    document.addEventListener('touchend', () => { clearTimeout(longPressTimer); });
+
+    // 双击页面顶部彩蛋
+    let lastClickTime = 0;
+    document.querySelector('.hero-section').addEventListener('click', () => {
+        const now = Date.now();
+        if (now - lastClickTime < 400) {
+            addLovePoint('double-tap-hero');
+        }
+        lastClickTime = now;
+    });
+
+})();
+</script>
+</body>
+</html>
