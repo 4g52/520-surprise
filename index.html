@@ -139,7 +139,7 @@
         @keyframes flapWiggle { 0%, 100% { transform: rotateX(0); } 50% { transform: rotateX(5deg); } }
 
         .seal {
-            position: absolute; top: 55%; left: 50%;
+            position: absolute; top: 38%; left: 50%;
             transform: translate(-50%, -50%);
             font-size: 2.8rem;
             animation: sealPulse 1.8s ease-in-out infinite;
@@ -188,6 +188,104 @@
         @keyframes flapOpen { 0% { transform: rotateX(0); opacity: 1; } 100% { transform: rotateX(-180deg); opacity: 0; } }
         .envelope-opening .envelope-hint { animation: fadeOutHint 0.5s ease forwards; }
         @keyframes fadeOutHint { to { opacity: 0; transform: translateY(20px); } }
+
+        /* ========== 密码弹窗 ========== */
+        .password-dialog {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            z-index: 10;
+            opacity: 0; visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        .password-dialog.active { opacity: 1; visibility: visible; }
+        .password-dialog-backdrop {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.15);
+            backdrop-filter: blur(4px);
+        }
+        .password-card {
+            position: relative; z-index: 1;
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 32px 28px 24px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            max-width: 320px; width: 85vw;
+            animation: passwordCardIn 0.5s var(--transition-bounce);
+        }
+        @keyframes passwordCardIn {
+            from { opacity: 0; transform: scale(0.85) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .password-card.shake {
+            animation: passwordShake 0.5s ease;
+        }
+        @keyframes passwordShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-12px); }
+            40% { transform: translateX(12px); }
+            60% { transform: translateX(-8px); }
+            80% { transform: translateX(8px); }
+        }
+        .password-icon {
+            font-size: 2.5rem; margin-bottom: 8px;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+        .password-title {
+            font-family: var(--font-serif);
+            font-size: 1.2rem; color: var(--accent-deep);
+            margin-bottom: 6px; letter-spacing: 1px;
+        }
+        .password-subtitle {
+            font-size: 0.8rem; color: var(--text-light);
+            margin-bottom: 20px;
+        }
+        .password-input-wrap {
+            display: flex; align-items: center; gap: 0;
+            background: #fef5f6;
+            border: 2px solid var(--rose-light);
+            border-radius: 50px; overflow: hidden;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .password-input-wrap:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(212,133,123,0.12);
+        }
+        .password-input-wrap.error {
+            border-color: #e88;
+            animation: passwordShake 0.5s ease;
+        }
+        .password-input {
+            flex: 1; border: none; background: transparent;
+            padding: 12px 16px; font-size: 1rem;
+            font-family: var(--font-sans); color: var(--text-primary);
+            outline: none; min-width: 0;
+            letter-spacing: 2px;
+        }
+        .password-input::placeholder { color: #d4b0b0; }
+        .password-submit {
+            background: linear-gradient(135deg, #d4857b, #c06b6b);
+            color: #fff; border: none;
+            padding: 12px 20px; font-size: 1.1rem;
+            cursor: pointer; font-family: var(--font-sans);
+            transition: background 0.3s;
+        }
+        .password-submit:active { background: #b85c5c; }
+        .password-error {
+            font-size: 0.8rem; color: #e88;
+            min-height: 1.2em; margin-top: 8px;
+            transition: opacity 0.3s;
+        }
+        .password-back {
+            font-size: 0.8rem; color: var(--text-light);
+            margin-top: 12px; cursor: pointer;
+            text-decoration: underline;
+            transition: color 0.3s;
+        }
+        .password-back:hover { color: var(--accent); }
 
         /* ========== 主内容 ========== */
         .main-container {
@@ -336,27 +434,15 @@
             transition: transform 0.3s; display: inline-block;
         }
         .love-letter-card .letter-body .red-bean:hover { transform: scale(1.15); }
+        .love-letter-card .letter-body .gem-text {
+            background: linear-gradient(180deg, transparent 55%, #d4e8f2 55%);
+            padding: 0 2px;
+        }
         .love-letter-card .letter-signature {
             text-align: right; margin-top: 24px;
             font-family: var(--font-serif);
             font-size: 1.1rem; color: var(--accent-deep);
         }
-
-        /* 打字机效果 */
-        .typewriter-line {
-            overflow: hidden; white-space: nowrap;
-            border-right: 2px solid var(--accent-deep);
-            animation: none;
-            width: 0;
-        }
-        .typewriter-line.typing {
-            animation: typewrite 2s steps(30, end) forwards, blinkCaret 0.6s step-end 4;
-        }
-        .typewriter-line.done {
-            width: 100%; border-right: none; white-space: normal;
-        }
-        @keyframes typewrite { from { width: 0; } to { width: 100%; } }
-        @keyframes blinkCaret { 50% { border-color: transparent; } }
 
         /* 惊喜 */
         .surprise-section { text-align: center; }
@@ -456,6 +542,28 @@
         }
         .scratch-hint {
             font-size: 0.8rem; color: var(--text-light); margin-top: 10px;
+        }
+
+        /* ========== 专属情诗卡片 ========== */
+        .poem-display {
+            min-height: 100px;
+            background: linear-gradient(145deg, #fffdfb, #fef5f6);
+            border: 1px dashed var(--rose-light);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            font-family: var(--font-serif);
+            font-size: 1.05rem; color: var(--accent-deep);
+            line-height: 2; text-align: center;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        .poem-display.loading {
+            opacity: 0.6; animation: pulse 1.5s infinite;
+        }
+        .ai-dice-btn {
+            background: linear-gradient(145deg, #fff0f3, #ffe4ea);
+            border-color: #f5bdc7;
         }
 
         /* ========== 爱的骰子 ========== */
@@ -784,11 +892,27 @@
             <span class="stamp">🐱</span>
             <span class="seal">❤️</span>
             <div style="font-family:var(--font-serif); color:#c06b6b; font-size:1.1rem; letter-spacing:1px; margin-top:40px; opacity:0.9;">
-                To My Love
+                To 志文
             </div>
         </div>
         <div class="envelope-shadow"></div>
         <div class="envelope-hint">💌 轻触打开你的情书 💌</div>
+    </div>
+
+    <!-- 密码弹窗 -->
+    <div class="password-dialog" id="passwordDialog">
+        <div class="password-dialog-backdrop"></div>
+        <div class="password-card" id="passwordCard">
+            <div class="password-icon">🔐</div>
+            <div class="password-title">请输入专属密码</div>
+            <div class="password-subtitle">这是只属于你的秘密</div>
+            <div class="password-input-wrap" id="passwordInputWrap">
+                <input type="password" class="password-input" id="passwordInput" placeholder="输入密码..." maxlength="20" autocomplete="off">
+                <button class="password-submit" id="passwordSubmit">❤️</button>
+            </div>
+            <div class="password-error" id="passwordError"></div>
+            <div class="password-back" id="passwordBack">← 先看看封面</div>
+        </div>
     </div>
 </div>
 
@@ -798,7 +922,7 @@
 
     <!-- 倒计时 -->
     <section class="countdown-section" id="countdownSection">
-        <div class="countdown-label">💕 距离 520 还有 💕</div>
+        <div class="countdown-label">💕 我们相识已过 💕</div>
         <div class="countdown-display" id="countdownDisplay"></div>
     </section>
 
@@ -819,25 +943,29 @@
         <div class="letter-body" id="letterBody">
             <p>嗨，我的女孩：</p>
             <p style="margin-top:12px;">
-                最近我一直在悄悄观察你——<br>
-                看到你熬夜到很晚，
-                脸上冒出了几颗<span class="red-bean">小红豆</span>，<br>
-                每次看到，我都好心疼。
+                从初识那天起，<br>
+                我就一直在悄悄走近你——<br>
+                你笑起来的样子，你认真的神情，<br>
+                每次看到，我都忍不住<span class="red-bean" style="color:var(--accent-deep);">心跳加速</span>。
             </p>
             <p style="margin-top:12px;">
-                古人说"红豆最相思"，<br>
-                可我不想只远远地相思，<br>
-                我想<span class="highlight">实实在在地照顾你</span>。
+                算起来，我们相识已经 <span class="highlight">252</span> 天了。<br>
+                但我最钟爱的是数字 <span class="highlight">251</span>——<br>
+                252 减去初识的那一天，刚好是 251，<br>
+                而 251 换个顺序，就是 <span class="red-bean" style="color:var(--accent-deep);">521（我爱你）</span>。<br>
+                原来连时间走过的轨迹，都在偷偷替我表白。
             </p>
             <p style="margin-top:12px;">
-                所以，520那天，<br>
-                我准备了一份特别的惊喜——<br>
-                不是因为你不够好看，<br>
-                而是想让你在每一个疲惫的清晨，<br>
-                都能被温柔地对待。
+                这是我们在一起的第一个520，<br>
+                我为你准备了一份特别的惊喜。<br>
+                听说世界上有一种坠入大海的<span class="gem-text">蓝色星光</span>，<br>
+                它纯洁、罕见，更是无可替代，<br>
+                就像你带着那份纯真与温柔，毫无预兆地闯进了我的世界。<br>
+                我把这份<span class="highlight">星海般的浪漫</span>藏在了礼物里，<br>
+                希望在这个初夏，它能替我永远守护你眼底的光芒。
             </p>
         </div>
-        <div class="letter-signature">—— 一直爱你的我</div>
+        <div class="letter-signature">—— 一直爱你的另一个小方</div>
         <div style="text-align:center; margin-top:16px;">
             <span class="interactive-heart" id="loveHeart">💗</span>
             <span class="interactive-heart" id="loveHeart2">💖</span>
@@ -856,6 +984,20 @@
         <p class="scratch-hint" id="scratchHint">👆 用手指（或鼠标）轻轻刮开涂层</p>
     </div>
 
+    <!-- 专属情诗 -->
+    <div class="card ai-poem-section animate-in" data-animate>
+        <div class="scratch-card-title">✨ 小郭，为你写一首诗可以吗 ✨</div>
+        <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 8px;">
+            宇宙很大，但此时此刻，我想让小郭为你写一首专属的诗。
+        </p>
+        <div class="poem-display" id="poemDisplay">
+            <span style="opacity: 0.5;">等待爱的信号接入...</span>
+        </div>
+        <button class="promise-seal-btn" id="generatePoemBtn" style="margin-top: 16px; width: 100%; justify-content: center;">
+            ✨ 召唤小郭的三行情书
+        </button>
+    </div>
+
     <!-- 惊喜揭晓 -->
     <div class="card surprise-section animate-in" data-animate id="surpriseSection">
         <div class="surprise-label">🎀 点 击 揭 晓 惊 喜 🎀</div>
@@ -865,26 +1007,16 @@
         <p class="gift-hint" id="giftHint">👆 点点这个礼物盒</p>
         <div class="surprise-content" id="surpriseContent">
             <div class="surprise-inner">
-                <p class="surprise-title">✨ 你的专属 · 温柔修护套装 ✨</p>
+                <p class="surprise-title">✨ 专属惊喜 · 暂时保密 ✨</p>
                 <div class="skincare-cards">
-                    <div class="skincare-item">
-                        <span class="skincare-icon">🧴</span>
-                        <div class="skincare-name">温和洁面</div>
-                        <div class="skincare-desc">洗去所有疲惫</div>
-                    </div>
-                    <div class="skincare-item">
-                        <span class="skincare-icon">💧</span>
-                        <div class="skincare-name">保湿柔肤水</div>
-                        <div class="skincare-desc">补满爱的水分</div>
-                    </div>
-                    <div class="skincare-item">
-                        <span class="skincare-icon">✨</span>
-                        <div class="skincare-name">修护乳液</div>
-                        <div class="skincare-desc">锁住温柔时光</div>
+                    <div class="skincare-item" style="flex: 1 1 100%; padding: 20px 10px;">
+                        <span class="skincare-icon" style="font-size: 3.5rem; animation: heartbeat 1.2s infinite;">🌊</span>
+                        <div class="skincare-name" style="font-size: 1.1rem; margin-top: 10px;">一份来自「星海」的浪漫</div>
+                        <div class="skincare-desc" style="font-size: 0.9rem; margin-top: 6px;">嘘...现在的它还是个小秘密</div>
                     </div>
                 </div>
-                <p style="margin-top:12px; font-size:0.85rem; color:var(--text-light);">
-                    还有一个隐藏礼物：<strong style="color:var(--accent-deep);">我的吻 💋</strong>，最好的护肤品。
+                <p style="margin-top:16px; font-size:0.95rem; color:var(--accent-deep); font-weight: 600;">
+                    👉 见面的第一件事，<br>就是让我亲手为你揭晓这份浪漫吧！💋
                 </p>
             </div>
         </div>
@@ -895,7 +1027,8 @@
         <div class="dice-title">🎲 520约会骰子 🎲</div>
         <div class="dice-subtitle">不知道约会干嘛？摇一摇命运帮你决定！</div>
         <div class="dice-container">
-            <button class="dice-btn" id="diceBtn">🎲</button>
+            <button class="dice-btn" id="diceBtn" title="随机抽取">🎲</button>
+            <button class="dice-btn ai-dice-btn" id="aiDiceBtn" title="✨ 小郭灵感定制">✨</button>
             <div class="dice-result" id="diceResult">
                 <span class="dice-result-emoji" id="diceEmoji"></span>
                 <span class="dice-result-text" id="diceText"></span>
@@ -923,20 +1056,20 @@
     <!-- 晚餐邀请 -->
     <div class="card dinner-card animate-in" data-animate>
         <span class="dinner-icon">🕯️</span>
-        <p class="dinner-title">520 · 浪漫晚餐邀请</p>
+        <p class="dinner-title">520 · 浪漫约会邀请</p>
         <div class="dinner-details">
             <div class="dinner-detail-item">
                 <span class="detail-emoji">📅</span><span class="detail-label">日期</span><span class="detail-value">5月20日</span>
             </div>
             <div class="dinner-detail-item">
-                <span class="detail-emoji">⏰</span><span class="detail-label">时间</span><span class="detail-value">18:30</span>
+                <span class="detail-emoji">⏰</span><span class="detail-label">时间</span><span class="detail-value">见面的那一刻</span>
             </div>
             <div class="dinner-detail-item">
-                <span class="detail-emoji">📍</span><span class="detail-label">地点</span><span class="detail-value">老地方见</span>
+                <span class="detail-emoji">📍</span><span class="detail-label">地点</span><span class="detail-value">我的心里面</span>
             </div>
         </div>
         <p style="font-style:italic; color:var(--text-secondary);">
-            "我想在烛光下看着你的眼睛，<br>把心里所有温柔的句子，一句一句说给你听。"
+            "上午好好上课，下午的浪漫全交给我。<br>我想看着你的眼睛，把心里所有温柔的句子，一句一句说给你听。"
         </p>
         <div class="buttons-container">
             <button class="rsvp-btn" id="acceptBtn">💖 我愿意 · 期待520</button>
@@ -970,6 +1103,99 @@
 <script>
 (function() {
     'use strict';
+
+    // ===========================
+    //  音效合成器 (Web Audio API)
+    // ===========================
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let sfxCtx = null;
+
+    function initSfxCtx() {
+        if (!sfxCtx) sfxCtx = new AudioContext();
+        if (sfxCtx.state === 'suspended') sfxCtx.resume();
+    }
+
+    function playSFX(type) {
+        try {
+            initSfxCtx();
+            const osc = sfxCtx.createOscillator();
+            const gain = sfxCtx.createGain();
+            osc.connect(gain);
+            gain.connect(sfxCtx.destination);
+            const now = sfxCtx.currentTime;
+
+            if (type === 'pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, now);
+                osc.frequency.exponentialRampToValueAtTime(100, now + 0.1);
+                gain.gain.setValueAtTime(0.4, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now); osc.stop(now + 0.1);
+            } else if (type === 'soft-pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(100, now + 0.05);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                osc.start(now); osc.stop(now + 0.05);
+            } else if (type === 'chime') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(1200, now);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+                osc.start(now); osc.stop(now + 0.6);
+            } else if (type === 'magic') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, now);
+                osc.frequency.linearRampToValueAtTime(1200, now + 0.3);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.linearRampToValueAtTime(0, now + 0.3);
+                osc.start(now); osc.stop(now + 0.3);
+                
+                const osc2 = sfxCtx.createOscillator();
+                const gain2 = sfxCtx.createGain();
+                osc2.connect(gain2); gain2.connect(sfxCtx.destination);
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(900, now);
+                osc2.frequency.linearRampToValueAtTime(1800, now + 0.3);
+                gain2.gain.setValueAtTime(0.15, now);
+                gain2.gain.linearRampToValueAtTime(0, now + 0.3);
+                osc2.start(now); osc2.stop(now + 0.3);
+            } else if (type === 'heart') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(500, now);
+                osc.frequency.linearRampToValueAtTime(800, now + 0.1);
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(0.3, now + 0.05);
+                gain.gain.linearRampToValueAtTime(0, now + 0.15);
+                osc.start(now); osc.stop(now + 0.15);
+            } else if (type === 'firework') {
+                // 优化后的魔法烟花音效：不再是刺耳的爆竹，而是仙气的星光绽放
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(1200, now + 0.5);
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(0.2, now + 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                osc.start(now); osc.stop(now + 0.5);
+                
+                // 柔和的细碎星光声
+                for(let i=0; i<8; i++) {
+                    setTimeout(() => {
+                        if(!sfxCtx) return;
+                        const cOsc = sfxCtx.createOscillator();
+                        const cGain = sfxCtx.createGain();
+                        cOsc.connect(cGain); cGain.connect(sfxCtx.destination);
+                        cOsc.type = 'sine';
+                        cOsc.frequency.setValueAtTime(800 + Math.random()*1000, sfxCtx.currentTime);
+                        cGain.gain.setValueAtTime(0.1, sfxCtx.currentTime);
+                        cGain.gain.exponentialRampToValueAtTime(0.001, sfxCtx.currentTime + 0.3);
+                        cOsc.start(sfxCtx.currentTime); cOsc.stop(sfxCtx.currentTime + 0.3);
+                    }, Math.random() * 400);
+                }
+            }
+        } catch(e) {}
+    }
 
     // ===========================
     //  Web Audio API 音乐盒
@@ -1099,13 +1325,24 @@
     });
 
     // ===========================
-    //  信封交互
+    //  信封交互（带密码保护）
     // ===========================
+    // 🔑 在这里修改密码！改成你们之间的专属密码
+    const CORRECT_PASSWORD = '927';
+
     const envelopeOverlay = document.getElementById('envelope-overlay');
     const envelopeContainer = document.getElementById('envelopeContainer');
+    const passwordDialog = document.getElementById('passwordDialog');
+    const passwordCard = document.getElementById('passwordCard');
+    const passwordInput = document.getElementById('passwordInput');
+    const passwordInputWrap = document.getElementById('passwordInputWrap');
+    const passwordSubmit = document.getElementById('passwordSubmit');
+    const passwordError = document.getElementById('passwordError');
+    const passwordBack = document.getElementById('passwordBack');
 
-    envelopeOverlay.addEventListener('click', function() {
-        if (envelopeOverlay.classList.contains('open')) return;
+    function openEnvelope() {
+        initSfxCtx();
+        playSFX('magic');
         envelopeContainer.classList.add('envelope-opening');
 
         musicBox.play();
@@ -1114,17 +1351,94 @@
 
         addLovePoint('open-envelope');
 
-        // 用户手势触发摇一摇权限申请 (iOS 13+ 必需)
-        if ('ontouchstart' in window) {
-            enableShake();
-        }
-
         setTimeout(() => {
             envelopeOverlay.classList.add('open');
             envelopeOverlay.classList.remove('closed');
             window.scrollTo(0, 0);
             document.getElementById('loveMeter').classList.add('visible');
         }, 700);
+    }
+
+    function showPasswordDialog() {
+        passwordDialog.classList.add('active');
+        passwordError.textContent = '';
+        passwordInputWrap.classList.remove('error');
+        passwordCard.classList.remove('shake');
+        passwordInput.value = '';
+        setTimeout(() => passwordInput.focus(), 400);
+    }
+
+    function hidePasswordDialog() {
+        passwordDialog.classList.remove('active');
+        passwordInput.value = '';
+        passwordError.textContent = '';
+        passwordInputWrap.classList.remove('error');
+    }
+
+    function triggerError(msg) {
+        playSFX('pop');
+        passwordError.textContent = msg;
+        passwordInputWrap.classList.add('error');
+        passwordCard.classList.remove('shake');
+        void passwordCard.offsetWidth; // 强制回流
+        passwordCard.classList.add('shake');
+        passwordInput.value = '';
+        passwordInput.focus();
+    }
+
+    function tryPassword() {
+        const input = passwordInput.value.trim();
+        if (!input) {
+            triggerError('请输入密码呀～');
+            return;
+        }
+        if (input === CORRECT_PASSWORD) {
+            playSFX('chime');
+            hidePasswordDialog();
+            openEnvelope();
+        } else {
+            triggerError('密码不对哦，再想想～ 💫');
+        }
+    }
+
+    // 点击信封 → 弹出密码框
+    envelopeOverlay.addEventListener('click', function(e) {
+        if (envelopeOverlay.classList.contains('open')) return;
+        // 如果密码框已经显示，不重复弹出
+        if (passwordDialog.classList.contains('active')) return;
+        // 不拦截密码弹窗内部的点击
+        if (e.target.closest('.password-dialog')) return;
+        showPasswordDialog();
+    });
+
+    // 提交按钮
+    passwordSubmit.addEventListener('click', (e) => {
+        e.stopPropagation();
+        tryPassword();
+    });
+
+    // 回车提交
+    passwordInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.stopPropagation();
+            tryPassword();
+        }
+    });
+
+    // 输入框点击不冒泡到信封
+    passwordInput.addEventListener('click', (e) => e.stopPropagation());
+    passwordCard.addEventListener('click', (e) => e.stopPropagation());
+    passwordDialog.addEventListener('click', (e) => {
+        // 点击遮罩层关闭
+        if (e.target === passwordDialog || e.target.classList.contains('password-dialog-backdrop')) {
+            hidePasswordDialog();
+        }
+    });
+
+    // 返回按钮
+    passwordBack.addEventListener('click', (e) => {
+        e.stopPropagation();
+        hidePasswordDialog();
     });
 
     // ===========================
@@ -1151,7 +1465,10 @@
     document.addEventListener('click', (e) => {
         if (e.target.closest('.rsvp-btn') || e.target.closest('.dice-btn') ||
             e.target.closest('.music-toggle') || e.target.closest('#envelope-overlay') ||
-            e.target.closest('.scratch-area') || e.target.closest('.promise-textarea')) return;
+            e.target.closest('.scratch-area') || e.target.closest('.promise-textarea') ||
+            e.target.closest('.interactive-heart')) return;
+
+        playSFX('soft-pop');
 
         for (let i = 0; i < 5; i++) {
             const p = document.createElement('span');
@@ -1211,21 +1528,15 @@
     }, 500);
 
     // ===========================
-    //  倒计时
+    //  相识正计时（从 2025年9月9日 22:59 开始）
     // ===========================
+    const metDate = new Date(2025, 8, 9, 22, 59, 0); // 月份从0开始，8=9月
+
     function updateCountdown() {
         const now = new Date();
-        const year = now.getFullYear();
-        let target = new Date(year, 4, 20, 0, 0, 0);
-        if (now > target) target = new Date(year + 1, 4, 20, 0, 0, 0);
+        const diff = now - metDate;
 
-        const diff = target - now;
         const display = document.getElementById('countdownDisplay');
-
-        if (diff <= 0 || (now.getMonth() === 4 && now.getDate() === 20)) {
-            display.innerHTML = '<div class="countdown-today">🎉 今天就是 520！🎉</div>';
-            return;
-        }
 
         const days = Math.floor(diff / (1000 * 60 * 60 * 24));
         const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
@@ -1279,6 +1590,9 @@
         const colors = ['#ff6b8a', '#ff8fa3', '#ffb3c1', '#ffd6e0', '#c9184a', '#ff4d6d'];
         for (let burst = 0; burst < 5; burst++) {
             setTimeout(() => {
+                // 触发烟花音效
+                playSFX('firework');
+                
                 const cx = Math.random() * window.innerWidth;
                 const cy = Math.random() * window.innerHeight * 0.6;
                 for (let i = 0; i < 30; i++) {
@@ -1363,6 +1677,7 @@
             }
             if (transparent / (imgData.data.length / 4) > 0.45 && !scratchDone) {
                 scratchDone = true;
+                playSFX('chime');
                 canvas.style.transition = 'opacity 0.5s';
                 canvas.style.opacity = '0';
                 document.getElementById('scratchHint').textContent = '💝 今日情话已揭晓！';
@@ -1396,6 +1711,7 @@
     giftBox.addEventListener('click', () => {
         if (giftRevealed) return;
         giftRevealed = true;
+        playSFX('magic');
         surpriseContent.classList.add('revealed');
         document.getElementById('giftHint').textContent = '🎉 惊喜来啦！';
         giftBox.querySelector('.gift-box').textContent = '🎊';
@@ -1433,11 +1749,20 @@
         { emoji: '✏️', text: '互相写一封手写信', desc: '在手机时代，手写的温度更珍贵' },
     ];
     const diceBtn = document.getElementById('diceBtn');
+    const aiDiceBtn = document.getElementById('aiDiceBtn');
     let diceRolling = false;
+
+    function showDiceResult(emoji, text, desc) {
+        document.getElementById('diceEmoji').textContent = emoji;
+        document.getElementById('diceText').textContent = text;
+        document.getElementById('diceDesc').textContent = desc;
+        document.getElementById('diceResult').classList.add('show');
+    }
 
     diceBtn.addEventListener('click', () => {
         if (diceRolling) return;
         diceRolling = true;
+        playSFX('pop');
         diceBtn.classList.add('rolling');
         document.getElementById('diceResult').classList.remove('show');
 
@@ -1445,15 +1770,132 @@
 
         setTimeout(() => {
             diceBtn.classList.remove('rolling');
+            playSFX('chime');
             const opt = diceOptions[Math.floor(Math.random() * diceOptions.length)];
-            document.getElementById('diceEmoji').textContent = opt.emoji;
-            document.getElementById('diceText').textContent = opt.text;
-            document.getElementById('diceDesc').textContent = opt.desc;
-            document.getElementById('diceResult').classList.add('show');
+            showDiceResult(opt.emoji, opt.text, opt.desc);
             diceBtn.textContent = opt.emoji;
             setTimeout(() => { diceBtn.textContent = '🎲'; }, 2000);
             diceRolling = false;
         }, 800);
+    });
+
+    // ===========================
+    //  小郭 API 整合 (带离线保底的小郭浪漫功能)
+    // ===========================
+    const apiKey = ""; // 执行环境会自动提供密钥
+
+    async function fetchGemini(prompt, systemPrompt = "", retries = 3) {
+        // 如果没有 API 密钥（比如直接发送了本地 HTML 文件），则进入完美的“离线伪装模式”
+        if (!apiKey) {
+            await new Promise(res => setTimeout(res, 1500)); // 故意延迟1.5秒，假装在思考
+            return null; // 返回 null 触发离线词库
+        }
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+        const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+        };
+        if (systemPrompt) {
+            payload.systemInstruction = { parts: [{ text: systemPrompt }] };
+        }
+
+        for (let i = 0; i < retries; i++) {
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error('API request failed');
+                const data = await response.json();
+                return data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+            } catch (err) {
+                if (i === retries - 1) return null;
+                await new Promise(res => setTimeout(res, Math.pow(2, i) * 1000));
+            }
+        }
+    }
+
+    // ✨ 功能一：生成专属三行情书
+    const generatePoemBtn = document.getElementById('generatePoemBtn');
+    const poemDisplay = document.getElementById('poemDisplay');
+    
+    // 离线备用情诗库 (已融入志文名字)
+    const fallbackPoems = [
+        "晚风路过我的身边，\n偷偷带走了我对志文的思念，\n把它吹进了你的初夏里。",
+        "树上的叶子绿了，天气渐渐地热了，\n志文，\n我对你的心动也越来越满了。",
+        "初夏的晚霞很美，\n但不及志文眼底的星光，\n我想和你一起看遍日落。",
+        "志文，遇到你之前我不懂爱，\n你是第一个，也是唯一一个，\n我的心只为你跳动。",
+        "志文这个名字，\n是我在这个初夏，\n读过最短、最美的情诗。"
+    ];
+    
+    generatePoemBtn.addEventListener('click', async () => {
+        if (generatePoemBtn.disabled) return;
+        
+        playSFX('magic');
+        generatePoemBtn.disabled = true;
+        generatePoemBtn.innerHTML = '✨ 正在连接小郭的灵感...';
+        poemDisplay.classList.add('loading');
+        poemDisplay.innerHTML = '小郭正在为你写诗，请稍候...';
+        
+        addLovePoint('ai-poem');
+        
+        const prompt = "为我的女朋友'志文'写一首非常甜、偏文艺风的三行情书。要在诗中自然的提到'志文'的名字，并且包含初夏的元素（如微风、晚霞等）。只需要直接输出三行诗，每行用换行符隔开，绝对不要说任何多余的话。";
+        const systemPrompt = "你是一个深情、文艺的男朋友。输出必须极度简短、浪漫，不要有任何Markdown标记。";
+        
+        const result = await fetchGemini(prompt, systemPrompt);
+        
+        poemDisplay.classList.remove('loading');
+        playSFX('chime');
+        if (result) {
+            poemDisplay.innerHTML = result.replace(/\n/g, '<br>');
+        } else {
+            // 离线状态：随机抽取备用情诗，假装是小郭生成的
+            const randomPoem = fallbackPoems[Math.floor(Math.random() * fallbackPoems.length)];
+            poemDisplay.innerHTML = randomPoem.replace(/\n/g, '<br>');
+        }
+        generatePoemBtn.innerHTML = '✨ 再次召唤小郭的灵感';
+        generatePoemBtn.disabled = false;
+    });
+
+    // ✨ 功能二：生成定制约会灵感
+    const fallbackIdeas = [
+        "买两个甜筒，去操场吹吹初夏的晚风",
+        "找一个安静的草坪，躺在一起看星星",
+        "去抓娃娃，只抓那个最像你的小熊",
+        "手牵手去压马路，直到路灯全部亮起",
+        "去书店挑一本你喜欢的书，我读给你听"
+    ];
+
+    aiDiceBtn.addEventListener('click', async () => {
+        if (diceRolling) return;
+        diceRolling = true;
+        playSFX('pop');
+        aiDiceBtn.classList.add('rolling');
+        document.getElementById('diceResult').classList.remove('show');
+        
+        // 显示加载状态
+        document.getElementById('diceEmoji').textContent = '✨';
+        document.getElementById('diceText').textContent = '小郭正在绞尽脑汁...';
+        document.getElementById('diceDesc').textContent = '寻找最特别的专属约会灵感';
+        document.getElementById('diceResult').classList.add('show');
+        
+        addLovePoint('ai-dice');
+
+        const prompt = "生成一个适合大二情侣在下午下课后去做的浪漫约会小事，给女朋友准备的惊喜。要求：文艺可爱，低成本，绝对不要吃饭、看电影这种普通的。一句话描述，控制在20个字以内。直接输出这句话。";
+        const result = await fetchGemini(prompt);
+        
+        aiDiceBtn.classList.remove('rolling');
+        playSFX('chime');
+        if (result) {
+            showDiceResult('💡', '✨ 小郭专属灵感 ✨', result);
+        } else {
+            // 离线状态：随机抽取备用约会灵感
+            const randomIdea = fallbackIdeas[Math.floor(Math.random() * fallbackIdeas.length)];
+            showDiceResult('💡', '✨ 小郭专属灵感 ✨', randomIdea);
+        }
+        aiDiceBtn.textContent = '✨';
+        setTimeout(() => { diceRolling = false; }, 500);
     });
 
     // ===========================
@@ -1462,6 +1904,7 @@
     document.getElementById('promiseSealBtn').addEventListener('click', () => {
         const text = document.getElementById('promiseText').value.trim();
         if (!text) {
+            playSFX('pop');
             document.getElementById('promiseText').style.borderColor = '#e88';
             setTimeout(() => document.getElementById('promiseText').style.borderColor = '', 1500);
             return;
@@ -1477,6 +1920,7 @@
         const sealed = document.getElementById('promiseSealed');
         sealed.classList.add('visible');
 
+        playSFX('magic');
         addLovePoint('promise');
 
         for (let i = 0; i < 12; i++) {
@@ -1506,15 +1950,16 @@
         escapeBtn.style.top = Math.max(10, Math.random() * maxY) + 'px';
         escapeBtn.style.zIndex = '200';
     }
-    escapeBtn.addEventListener('mouseenter', () => { if (window.innerWidth > 600) moveEscape(); });
-    escapeBtn.addEventListener('click', (e) => { e.preventDefault(); moveEscape(); });
-    escapeBtn.addEventListener('touchstart', (e) => { e.preventDefault(); moveEscape(); });
+    escapeBtn.addEventListener('mouseenter', () => { if (window.innerWidth > 600) { playSFX('soft-pop'); moveEscape(); } });
+    escapeBtn.addEventListener('click', (e) => { e.preventDefault(); playSFX('pop'); moveEscape(); });
+    escapeBtn.addEventListener('touchstart', (e) => { e.preventDefault(); playSFX('pop'); moveEscape(); });
 
     // ===========================
     //  接受按钮
     // ===========================
     const acceptBtn = document.getElementById('acceptBtn');
     acceptBtn.addEventListener('click', () => {
+        playSFX('magic');
         addLovePoint('accept');
 
         for (let i = 0; i < 24; i++) {
@@ -1550,70 +1995,47 @@
     ];
     const msgEl = document.getElementById('loveMessage');
 
-    function heartClickEffect(badge) {
-        return function() {
-            msgEl.style.opacity = '0';
-            setTimeout(() => {
-                msgEl.textContent = messages[Math.floor(Math.random() * messages.length)];
-                msgEl.style.opacity = '1';
-            }, 200);
-            addLovePoint(badge);
-        };
+    function heartClickEffect(e) {
+        playSFX('heart');
+        msgEl.style.opacity = '0';
+        setTimeout(() => {
+            msgEl.textContent = messages[Math.floor(Math.random() * messages.length)];
+            msgEl.style.opacity = '1';
+        }, 200);
+        addLovePoint('heart-click');
     }
 
-    document.getElementById('loveHeart').addEventListener('click', heartClickEffect('heart-1'));
-    document.getElementById('loveHeart2').addEventListener('click', heartClickEffect('heart-2'));
-    document.getElementById('loveHeart3').addEventListener('click', heartClickEffect('heart-3'));
+    document.getElementById('loveHeart').addEventListener('click', heartClickEffect);
+    document.getElementById('loveHeart2').addEventListener('click', heartClickEffect);
+    document.getElementById('loveHeart3').addEventListener('click', heartClickEffect);
 
     // ===========================
-    //  手机摇一摇 (iOS 13+ 需申请权限)
+    //  手机摇一摇
     // ===========================
     let lastShakeTime = 0;
-    let shakeListenerAttached = false;
 
-    function shakeHandler(e) {
-        const acc = e.accelerationIncludingGravity;
-        if (!acc) return;
-        const force = Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0);
-        if (force > 30 && Date.now() - lastShakeTime > 1500) {
-            lastShakeTime = Date.now();
-            addLovePoint('shake');
+    if (window.DeviceMotionEvent) {
+        window.addEventListener('devicemotion', (e) => {
+            const acc = e.accelerationIncludingGravity;
+            if (!acc) return;
+            const force = Math.abs(acc.x) + Math.abs(acc.y) + Math.abs(acc.z);
+            if (force > 35 && Date.now() - lastShakeTime > 2000) {
+                lastShakeTime = Date.now();
+                addLovePoint('shake');
 
-            for (let i = 0; i < 24; i++) {
-                const p = document.createElement('span');
-                p.className = 'heart-particle';
-                p.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
-                p.style.left = Math.random() * window.innerWidth + 'px';
-                p.style.top = Math.random() * window.innerHeight + 'px';
-                p.style.fontSize = (Math.random() * 14 + 14) + 'px';
-                p.style.setProperty('--dx', (Math.random() - 0.5) * 200 + 'px');
-                p.style.setProperty('--dy', -Math.random() * 200 + 'px');
-                document.body.appendChild(p);
-                setTimeout(() => p.remove(), 1200);
-            }
-        }
-    }
-
-    function enableShake() {
-        if (shakeListenerAttached) return Promise.resolve(true);
-        if (typeof DeviceMotionEvent === 'undefined') return Promise.resolve(false);
-
-        // iOS 13+ 需要用户手势触发的权限请求
-        if (typeof DeviceMotionEvent.requestPermission === 'function') {
-            return DeviceMotionEvent.requestPermission().then(result => {
-                if (result === 'granted') {
-                    window.addEventListener('devicemotion', shakeHandler);
-                    shakeListenerAttached = true;
-                    return true;
+                for (let i = 0; i < 20; i++) {
+                    const p = document.createElement('span');
+                    p.className = 'heart-particle';
+                    p.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+                    p.style.left = Math.random() * window.innerWidth + 'px';
+                    p.style.top = Math.random() * window.innerHeight + 'px';
+                    p.style.setProperty('--dx', (Math.random()-0.5)*200 + 'px');
+                    p.style.setProperty('--dy', -Math.random()*200 + 'px');
+                    document.body.appendChild(p);
+                    setTimeout(() => p.remove(), 1200);
                 }
-                return false;
-            }).catch(() => false);
-        }
-
-        // Android / 旧 iOS 直接挂监听
-        window.addEventListener('devicemotion', shakeHandler);
-        shakeListenerAttached = true;
-        return Promise.resolve(true);
+            }
+        });
     }
 
     // ===========================
